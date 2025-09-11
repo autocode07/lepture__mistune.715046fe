@@ -669,7 +669,7 @@ class InlineLexer(object):
         return self.renderer.text(text)
 
 
-class Renderer(object):
+class Renderer():
     """The default HTML renderer for rendering Markdown.
     """
 
