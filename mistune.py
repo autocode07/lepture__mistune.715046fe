@@ -722,15 +722,6 @@ class Renderer(object):
             return escape(html)
         return html
 
-    def header(self, text, level, raw=None):
-        """Rendering header/heading tags like ``<h1>`` ``<h2>``.
-
-        :param text: rendered text content for the header.
-        :param level: a number for the header level, for example: 1.
-        :param raw: raw text content of the header.
-        """
-        return '<h%d>%s</h%d>\n' % (level, text, level)
-
     def hrule(self):
         """Rendering method for ``<hr>`` tag."""
         if self.options.get('use_xhtml'):
@@ -747,10 +738,6 @@ class Renderer(object):
         if ordered:
             tag = 'ol'
         return '<%s>\n%s</%s>\n' % (tag, body, tag)
-
-    def list_item(self, text):
-        """Rendering list item snippet. Like ``<li>``."""
-        return '<li>%s</li>\n' % text
 
     def paragraph(self, text):
         """Rendering paragraph tags. Like ``<p>``."""
@@ -773,24 +760,6 @@ class Renderer(object):
         :param content: content of current table row.
         """
         return '<tr>\n%s</tr>\n' % content
-
-    def table_cell(self, content, **flags):
-        """Rendering a table cell. Like ``<th>`` ``<td>``.
-
-        :param content: content of current table cell.
-        :param header: whether this is header or not.
-        :param align: align of current table cell.
-        """
-        if flags['header']:
-            tag = 'th'
-        else:
-            tag = 'td'
-        align = flags['align']
-        if not align:
-            return '<%s>%s</%s>\n' % (tag, content, tag)
-        return '<%s style="text-align:%s">%s</%s>\n' % (
-            tag, align, content, tag
-        )
 
     def double_emphasis(self, text):
         """Rendering **strong** text.
