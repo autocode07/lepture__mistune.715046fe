@@ -170,7 +170,7 @@ class BlockGrammar(object):
     text = re.compile(r'^[^\n]+')
 
 
-class BlockLexer(object):
+class BlockLexer():
     """Block level lexer for block grammars."""
     grammar_class = BlockGrammar
 
