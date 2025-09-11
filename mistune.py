@@ -941,6 +941,57 @@ class Markdown(object):
     :param inline: An inline lexer class or instance.
     :param block: A block lexer class or instance.
     """
+
+    def peek(self):
+        if self.tokens:
+            return self.tokens[-1]
+        return None  # pragma: no cover
+
+    def output_close_html(self):
+        text = self.token['text']
+        return self.renderer.block_html(text)
+
+    def __call__(self, text):
+        return self.parse(text)
+
+    def output_table(self):
+        aligns = self.token['align']
+        aligns_length = len(aligns)
+        cell = self.renderer.placeholder()
+
+        # header part
+        header = self.renderer.placeholder()
+        for i, value in enumerate(self.token['header']):
+            align = aligns[i] if i < aligns_length else None
+            flags = {'header': True, 'align': align}
+            cell += self.renderer.table_cell(self.inline(value), **flags)
+
+        header += self.renderer.table_row(cell)
+
+        # body part
+        body = self.renderer.placeholder()
+        for i, row in enumerate(self.token['cells']):
+            cell = self.renderer.placeholder()
+            for j, value in enumerate(row):
+                align = aligns[j] if j < aligns_length else None
+                flags = {'header': False, 'align': align}
+                cell += self.renderer.table_cell(self.inline(value), **flags)
+            body += self.renderer.table_row(cell)
+
+        return self.renderer.table(header, body)
+
+    def output_footnote(self):
+        self.inline._in_footnote = True
+        body = self.renderer.placeholder()
+        key = self.token['key']
+        while self.pop()['type'] != 'footnote_end':
+            body += self.tok()
+        self.footnotes.append({'key': key, 'text': body})
+        self.inline._in_footnote = False
+        return self.renderer.placeholder()
+
+    def output_newline(self):
+        return self.renderer.newline()
     def __init__(self, renderer=None, inline=None, block=None, **kwargs):
         if not renderer:
             renderer = Renderer(**kwargs)
@@ -966,15 +1017,37 @@ class Markdown(object):
         # detect if it should parse text in block html
         self._parse_block_html = kwargs.get('parse_block_html')
 
-    def __call__(self, text):
-        return self.parse(text)
+    def output_code(self):
+        return self.renderer.block_code(
+            self.token['text'], self.token['lang']
+        )
 
-    def render(self, text):
-        """Render the Markdown text.
+    def output_open_html(self):
+        text = self.token['text']
+        tag = self.token['tag']
+        if self._parse_block_html and tag not in _pre_tags:
+            text = self.inline(text, rules=self.inline.inline_html_rules)
+        extra = self.token.get('extra') or ''
+        html = '<%s%s>%s</%s>' % (tag, extra, text, tag)
+        return self.renderer.block_html(html)
 
-        :param text: markdown formatted text content.
-        """
-        return self.parse(text)
+    def output_heading(self):
+        return self.renderer.header(
+            self.inline(self.token['text']),
+            self.token['level'],
+            self.token['text'],
+        )
+
+    def output(self, text, rules=None):
+        self.tokens = self.block(text, rules)
+        self.tokens.reverse()
+
+        self.inline.setup(self.block.def_links, self.block.def_footnotes)
+
+        out = self.renderer.placeholder()
+        while self.pop():
+            out += self.tok()
+        return out
 
     def parse(self, text):
         out = self.output(preprocessing(text))
@@ -1007,27 +1080,52 @@ class Markdown(object):
         out += self.renderer.footnotes(body)
         return out
 
+    def output_block_quote(self):
+        body = self.renderer.placeholder()
+        while self.pop()['type'] != 'block_quote_end':
+            body += self.tok()
+        return self.renderer.block_quote(body)
+
+    def output_text(self):
+        return self.renderer.paragraph(self.tok_text())
+
+    def output_list(self):
+        ordered = self.token['ordered']
+        body = self.renderer.placeholder()
+        while self.pop()['type'] != 'list_end':
+            body += self.tok()
+        return self.renderer.list(body, ordered)
+
+    def output_hrule(self):
+        return self.renderer.hrule()
+
+    def tok_text(self):
+        text = self.token['text']
+        while self.peek()['type'] == 'text':
+            text += '\n' + self.pop()['text']
+        return self.inline(text)
+
     def pop(self):
         if not self.tokens:
             return None
         self.token = self.tokens.pop()
         return self.token
 
-    def peek(self):
-        if self.tokens:
-            return self.tokens[-1]
-        return None  # pragma: no cover
+    def render(self, text):
+        """Render the Markdown text.
 
-    def output(self, text, rules=None):
-        self.tokens = self.block(text, rules)
-        self.tokens.reverse()
+        :param text: markdown formatted text content.
+        """
+        return self.parse(text)
 
-        self.inline.setup(self.block.def_links, self.block.def_footnotes)
+    def output_paragraph(self):
+        return self.renderer.paragraph(self.inline(self.token['text']))
 
-        out = self.renderer.placeholder()
-        while self.pop():
-            out += self.tok()
-        return out
+    def output_loose_item(self):
+        body = self.renderer.placeholder()
+        while self.pop()['type'] != 'list_item_end':
+            body += self.tok()
+        return self.renderer.list_item(body)
 
     def tok(self):
         t = self.token['type']
@@ -1038,69 +1136,6 @@ class Markdown(object):
 
         return getattr(self, 'output_%s' % t)()
 
-    def tok_text(self):
-        text = self.token['text']
-        while self.peek()['type'] == 'text':
-            text += '\n' + self.pop()['text']
-        return self.inline(text)
-
-    def output_newline(self):
-        return self.renderer.newline()
-
-    def output_hrule(self):
-        return self.renderer.hrule()
-
-    def output_heading(self):
-        return self.renderer.header(
-            self.inline(self.token['text']),
-            self.token['level'],
-            self.token['text'],
-        )
-
-    def output_code(self):
-        return self.renderer.block_code(
-            self.token['text'], self.token['lang']
-        )
-
-    def output_table(self):
-        aligns = self.token['align']
-        aligns_length = len(aligns)
-        cell = self.renderer.placeholder()
-
-        # header part
-        header = self.renderer.placeholder()
-        for i, value in enumerate(self.token['header']):
-            align = aligns[i] if i < aligns_length else None
-            flags = {'header': True, 'align': align}
-            cell += self.renderer.table_cell(self.inline(value), **flags)
-
-        header += self.renderer.table_row(cell)
-
-        # body part
-        body = self.renderer.placeholder()
-        for i, row in enumerate(self.token['cells']):
-            cell = self.renderer.placeholder()
-            for j, value in enumerate(row):
-                align = aligns[j] if j < aligns_length else None
-                flags = {'header': False, 'align': align}
-                cell += self.renderer.table_cell(self.inline(value), **flags)
-            body += self.renderer.table_row(cell)
-
-        return self.renderer.table(header, body)
-
-    def output_block_quote(self):
-        body = self.renderer.placeholder()
-        while self.pop()['type'] != 'block_quote_end':
-            body += self.tok()
-        return self.renderer.block_quote(body)
-
-    def output_list(self):
-        ordered = self.token['ordered']
-        body = self.renderer.placeholder()
-        while self.pop()['type'] != 'list_end':
-            body += self.tok()
-        return self.renderer.list(body, ordered)
-
     def output_list_item(self):
         body = self.renderer.placeholder()
         while self.pop()['type'] != 'list_item_end':
@@ -1110,41 +1145,6 @@ class Markdown(object):
                 body += self.tok()
 
         return self.renderer.list_item(body)
-
-    def output_loose_item(self):
-        body = self.renderer.placeholder()
-        while self.pop()['type'] != 'list_item_end':
-            body += self.tok()
-        return self.renderer.list_item(body)
-
-    def output_footnote(self):
-        self.inline._in_footnote = True
-        body = self.renderer.placeholder()
-        key = self.token['key']
-        while self.pop()['type'] != 'footnote_end':
-            body += self.tok()
-        self.footnotes.append({'key': key, 'text': body})
-        self.inline._in_footnote = False
-        return self.renderer.placeholder()
-
-    def output_close_html(self):
-        text = self.token['text']
-        return self.renderer.block_html(text)
-
-    def output_open_html(self):
-        text = self.token['text']
-        tag = self.token['tag']
-        if self._parse_block_html and tag not in _pre_tags:
-            text = self.inline(text, rules=self.inline.inline_html_rules)
-        extra = self.token.get('extra') or ''
-        html = '<%s%s>%s</%s>' % (tag, extra, text, tag)
-        return self.renderer.block_html(html)
-
-    def output_paragraph(self):
-        return self.renderer.paragraph(self.inline(self.token['text']))
-
-    def output_text(self):
-        return self.renderer.paragraph(self.tok_text())
 
 
 def markdown(text, escape=True, **kwargs):
