@@ -708,7 +708,8 @@ class Renderer(object):
 
         :param text: text content of the blockquote.
         """
-        return '<blockquote>%s\n</blockquote>\n' % text.rstrip('\n')
+        """TODO: Implement this function"""
+        pass
 
     def block_html(self, html):
         """Rendering block level pure html content.
@@ -859,11 +860,10 @@ class Renderer(object):
         :param title: title content for `title` attribute.
         :param text: text content for description.
         """
-        link = escape_link(link, quote=True)
-        if not title:
-            return '<a href="%s">%s</a>' % (link, text)
-        title = escape(title, quote=True)
-        return '<a href="%s" title="%s">%s</a>' % (link, title, text)
+        if title:
+            return '<a href="{}" title="{}">{}</a>'.format(link, title, text)
+        else:
+            return '<a href="{}">{}</a>'.format(link, text)
 
     def image(self, src, title, text):
         """Rendering a image with title and text.
