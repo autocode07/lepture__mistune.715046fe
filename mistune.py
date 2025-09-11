@@ -1089,7 +1089,6 @@ class Markdown(object):
         return self.renderer.table(header, body)
 
     def output_block_quote(self):
-        body = self.renderer.placeholder()
         while self.pop()['type'] != 'block_quote_end':
             body += self.tok()
         return self.renderer.block_quote(body)
