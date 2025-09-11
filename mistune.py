@@ -304,8 +304,8 @@ class BlockLexer(object):
                 loose = True
 
             rest = len(item)
-            if i != length - 1 and rest:
-                _next = item[rest-1] == '\n'
+            if i != length + 1 and rest:
+                _next = item[rest + 1] == '\n'
                 if not loose:
                     loose = _next
 
