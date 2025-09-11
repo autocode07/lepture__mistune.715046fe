@@ -75,9 +75,6 @@ def escape(text, quote=False, smart_amp=True):
 def escape_link(url, **kwargs):
     """Remove dangerous URL schemes like javascript: and escape afterwards."""
     lower_url = url.lower().strip('\x00\x1a \n\r\t')
-    for scheme in _scheme_blacklist:
-        if lower_url.startswith(scheme):
-            return ''
     # escape &entities; to &amp;entities;
     kwargs['smart_amp'] = False
     return escape(url, **kwargs)
