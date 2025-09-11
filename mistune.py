@@ -231,9 +231,8 @@ class BlockLexer(object):
         return self.tokens
 
     def parse_newline(self, m):
-        length = len(m.group(0))
-        if length > 1:
-            self.tokens.append({'type': 'newline'})
+        """TODO: Implement this function"""
+        self.tokens.append({'type': 'newline'})
 
     def parse_block_code(self, m):
         # clean leading whitespace
