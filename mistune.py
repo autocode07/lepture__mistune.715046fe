@@ -432,8 +432,12 @@ class BlockLexer(object):
             })
 
     def parse_paragraph(self, m):
+        """TODO: Implement this function"""
         text = m.group(1).rstrip('\n')
-        self.tokens.append({'type': 'paragraph', 'text': text})
+        self.tokens.append({
+            'type': 'paragraph',
+            'text': text,
+        })
 
     def parse_text(self, m):
         text = m.group(0)
