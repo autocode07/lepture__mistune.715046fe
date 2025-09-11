@@ -847,9 +847,10 @@ class Renderer(object):
         :param link: link content or email address.
         :param is_email: whether this is an email or not.
         """
-        text = link = escape(link)
+        text = escape(link)
         if is_email:
             link = 'mailto:%s' % link
+        link = escape_link(link, quote=True)
         return '<a href="%s">%s</a>' % (link, text)
 
     def link(self, link, title, text):
