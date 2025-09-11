@@ -754,7 +754,7 @@ class Renderer(object):
 
     def paragraph(self, text):
         """Rendering paragraph tags. Like ``<p>``."""
-        return '<p>%s</p>\n' % text.strip(' ')
+        return '<p>%s</p>\n' % text
 
     def table(self, header, body):
         """Rendering table element. Wrap header and body in it.
