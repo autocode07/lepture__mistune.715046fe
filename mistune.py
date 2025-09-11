@@ -934,7 +934,7 @@ class Renderer(object):
         return html % (self.hrule(), text)
 
 
-class Markdown(object):
+class Markdown():
     """The Markdown parser.
 
     :param renderer: An instance of ``Renderer``.
