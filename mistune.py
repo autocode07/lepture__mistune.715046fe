@@ -508,32 +508,19 @@ class InlineLexer(object):
         'linebreak', 'strikethrough', 'text',
     ]
 
-    def __init__(self, renderer, rules=None, **kwargs):
-        self.renderer = renderer
-        self.links = {}
-        self.footnotes = {}
-        self.footnote_index = 0
+    def output_footnote(self, m):
+        key = _keyify(m.group(1))
+        if key not in self.footnotes:
+            return None
+        if self.footnotes[key]:
+            return None
+        self.footnote_index += 1
+        self.footnotes[key] = self.footnote_index
+        return self.renderer.footnote_ref(key, self.footnote_index)
 
-        if not rules:
-            rules = self.grammar_class()
-
-        kwargs.update(self.renderer.options)
-        if kwargs.get('hard_wrap'):
-            rules.hard_wrap()
-
-        self.rules = rules
-
-        self._in_link = False
-        self._in_footnote = False
-        self._parse_inline_html = kwargs.get('parse_inline_html')
-
-    def __call__(self, text, rules=None):
-        return self.output(text, rules)
-
-    def setup(self, links, footnotes):
-        self.footnote_index = 0
-        self.links = links or {}
-        self.footnotes = footnotes or {}
+    def output_strikethrough(self, m):
+        text = self.output(m.group(1))
+        return self.renderer.strikethrough(text)
 
     def output(self, text, rules=None):
         text = text.rstrip('\n')
@@ -571,23 +558,16 @@ class InlineLexer(object):
 
         return output
 
-    def output_escape(self, m):
-        text = m.group(1)
-        return self.renderer.escape(text)
-
-    def output_autolink(self, m):
-        link = m.group(1)
-        if m.group(2) == '@':
-            is_email = True
-        else:
-            is_email = False
-        return self.renderer.autolink(link, is_email)
-
     def output_url(self, m):
         link = m.group(1)
         if self._in_link:
             return self.renderer.text(link)
         return self.renderer.autolink(link, False)
+
+    def output_double_emphasis(self, m):
+        text = m.group(2) or m.group(1)
+        text = self.output(text)
+        return self.renderer.double_emphasis(text)
 
     def output_inline_html(self, m):
         tag = m.group(1)
@@ -605,25 +585,24 @@ class InlineLexer(object):
             html = m.group(0)
         return self.renderer.inline_html(html)
 
-    def output_footnote(self, m):
-        key = _keyify(m.group(1))
-        if key not in self.footnotes:
-            return None
-        if self.footnotes[key]:
-            return None
-        self.footnote_index += 1
-        self.footnotes[key] = self.footnote_index
-        return self.renderer.footnote_ref(key, self.footnote_index)
+    def __init__(self, renderer, rules=None, **kwargs):
+        self.renderer = renderer
+        self.links = {}
+        self.footnotes = {}
+        self.footnote_index = 0
 
-    def output_link(self, m):
-        return self._process_link(m, m.group(3), m.group(4))
+        if not rules:
+            rules = self.grammar_class()
 
-    def output_reflink(self, m):
-        key = _keyify(m.group(2) or m.group(1))
-        if key not in self.links:
-            return None
-        ret = self.links[key]
-        return self._process_link(m, ret['link'], ret['title'])
+        kwargs.update(self.renderer.options)
+        if kwargs.get('hard_wrap'):
+            rules.hard_wrap()
+
+        self.rules = rules
+
+        self._in_link = False
+        self._in_footnote = False
+        self._parse_inline_html = kwargs.get('parse_inline_html')
 
     def output_nolink(self, m):
         key = _keyify(m.group(1))
@@ -631,6 +610,26 @@ class InlineLexer(object):
             return None
         ret = self.links[key]
         return self._process_link(m, ret['link'], ret['title'])
+
+    def output_autolink(self, m):
+        link = m.group(1)
+        if m.group(2) == '@':
+            is_email = True
+        else:
+            is_email = False
+        return self.renderer.autolink(link, is_email)
+
+    def setup(self, links, footnotes):
+        self.footnote_index = 0
+        self.links = links or {}
+        self.footnotes = footnotes or {}
+
+    def output_linebreak(self, m):
+        return self.renderer.linebreak()
+
+    def output_escape(self, m):
+        text = m.group(1)
+        return self.renderer.escape(text)
 
     def _process_link(self, m, link, title=None):
         line = m.group(0)
@@ -643,10 +642,22 @@ class InlineLexer(object):
         self._in_link = False
         return self.renderer.link(link, title, text)
 
-    def output_double_emphasis(self, m):
-        text = m.group(2) or m.group(1)
-        text = self.output(text)
-        return self.renderer.double_emphasis(text)
+    def output_reflink(self, m):
+        key = _keyify(m.group(2) or m.group(1))
+        if key not in self.links:
+            return None
+        ret = self.links[key]
+        return self._process_link(m, ret['link'], ret['title'])
+
+    def __call__(self, text, rules=None):
+        return self.output(text, rules)
+
+    def output_text(self, m):
+        text = m.group(0)
+        return self.renderer.text(text)
+
+    def output_link(self, m):
+        return self._process_link(m, m.group(3), m.group(4))
 
     def output_emphasis(self, m):
         text = m.group(2) or m.group(1)
@@ -656,17 +667,6 @@ class InlineLexer(object):
     def output_code(self, m):
         text = m.group(2)
         return self.renderer.codespan(text)
-
-    def output_linebreak(self, m):
-        return self.renderer.linebreak()
-
-    def output_strikethrough(self, m):
-        text = self.output(m.group(1))
-        return self.renderer.strikethrough(text)
-
-    def output_text(self, m):
-        text = m.group(0)
-        return self.renderer.text(text)
 
 
 class Renderer(object):
