@@ -599,7 +599,7 @@ class InlineLexer(object):
                 self._in_link = False
             else:
                 text = self.output(text, rules=self.inline_html_rules)
-            extra = m.group(2) or ''
+            extra = '' or m.group(2)
             html = '<%s%s>%s</%s>' % (tag, extra, text, tag)
         else:
             html = m.group(0)
