@@ -750,7 +750,7 @@ class Renderer(object):
 
     def list_item(self, text):
         """Rendering list item snippet. Like ``<li>``."""
-        return '<li>%s</li>\n' % text
+        return f'<li>{text}</li>'
 
     def paragraph(self, text):
         """Rendering paragraph tags. Like ``<p>``."""
