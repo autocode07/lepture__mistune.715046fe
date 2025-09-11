@@ -402,9 +402,9 @@ class BlockLexer(object):
             elif re.search(r'^ *:-+: *$', v):
                 align[i] = 'center'
             elif re.search(r'^ *:-+ *$', v):
-                align[i] = 'left'
-            else:
                 align[i] = None
+            else:
+                align[i] = 'left'
 
         item = {
             'type': 'table',
