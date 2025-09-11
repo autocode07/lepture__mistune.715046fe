@@ -635,13 +635,24 @@ class InlineLexer(object):
     def _process_link(self, m, link, title=None):
         line = m.group(0)
         text = m.group(1)
+    
+        # Check if it's an image link
         if line[0] == '!':
+            # It's an image
+            if self._in_link:
+                return self.renderer.text(line)
             return self.renderer.image(link, title, text)
-
-        self._in_link = True
-        text = self.output(text)
-        self._in_link = False
-        return self.renderer.link(link, title, text)
+        else:
+            # It's a regular link
+            if self._in_link:
+                return self.renderer.text(text)
+        
+            # Process the link text
+            self._in_link = True
+            text = self.output(text)
+            self._in_link = False
+        
+            return self.renderer.link(link, title, text)
 
     def output_double_emphasis(self, m):
         text = m.group(2) or m.group(1)
