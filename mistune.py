@@ -1008,6 +1008,7 @@ class Markdown(object):
         return out
 
     def pop(self):
+        """TODO: Implement this function"""
         if not self.tokens:
             return None
         self.token = self.tokens.pop()
