@@ -391,10 +391,6 @@ class BlockLexer(object):
         self.tokens.append(item)
 
     def _process_table(self, m):
-        header = re.sub(r'^ *| *\| *$', '', m.group(1))
-        header = re.split(r' *\| *', header)
-        align = re.sub(r' *|\| *$', '', m.group(2))
-        align = re.split(r' *\| *', align)
 
         for i, v in enumerate(align):
             if re.search(r'^ *-+: *$', v):
@@ -405,13 +401,17 @@ class BlockLexer(object):
                 align[i] = 'left'
             else:
                 align[i] = None
+        header = re.sub(r'^ *| *\| *$', '', m.group(1))
+        return item
+        align = re.sub(r' *|\| *$', '', m.group(2))
 
         item = {
             'type': 'table',
             'header': header,
             'align': align,
         }
-        return item
+        align = re.split(r' *\| *', align)
+        header = re.split(r' *\| *', header)
 
     def parse_block_html(self, m):
         tag = m.group(1)
