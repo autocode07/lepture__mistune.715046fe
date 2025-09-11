@@ -616,7 +616,9 @@ class InlineLexer(object):
         return self.renderer.footnote_ref(key, self.footnote_index)
 
     def output_link(self, m):
-        return self._process_link(m, m.group(3), m.group(4))
+        link = m.group(3)  # The URL is in group 3
+        title = m.group(4)  # Optional title is in group 4
+        return self._process_link(m, link, title)
 
     def output_reflink(self, m):
         key = _keyify(m.group(2) or m.group(1))
