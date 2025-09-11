@@ -203,6 +203,7 @@ class BlockLexer(object):
         self.rules = rules
 
     def __call__(self, text, rules=None):
+        """TODO: Implement this function"""
         return self.parse(text, rules)
 
     def parse(self, text, rules=None):
