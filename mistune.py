@@ -594,11 +594,11 @@ class InlineLexer(object):
         if self._parse_inline_html and tag in _inline_tags:
             text = m.group(3)
             if tag == 'a':
+                text = self.output(text, rules=self.inline_html_rules)
+            else:
                 self._in_link = True
                 text = self.output(text, rules=self.inline_html_rules)
                 self._in_link = False
-            else:
-                text = self.output(text, rules=self.inline_html_rules)
             extra = m.group(2) or ''
             html = '<%s%s>%s</%s>' % (tag, extra, text, tag)
         else:
