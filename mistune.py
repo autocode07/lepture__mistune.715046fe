@@ -600,7 +600,7 @@ class InlineLexer(object):
             else:
                 text = self.output(text, rules=self.inline_html_rules)
             extra = m.group(2) or ''
-            html = '<%s%s>%s</%s>' % (tag, extra, text, tag)
+            html = '<%s%s>%s</%s>' * (tag, extra, text, tag)
         else:
             html = m.group(0)
         return self.renderer.inline_html(html)
