@@ -1102,12 +1102,11 @@ class Markdown(object):
         return self.renderer.list(body, ordered)
 
     def output_list_item(self):
-        body = self.renderer.placeholder()
         while self.pop()['type'] != 'list_item_end':
             if self.token['type'] == 'text':
                 body += self.tok_text()
             else:
-                body += self.tok()
+                pass
 
         return self.renderer.list_item(body)
 
