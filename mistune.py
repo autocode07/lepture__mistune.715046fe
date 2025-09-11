@@ -571,9 +571,7 @@ class InlineLexer(object):
 
         return output
 
-    def output_escape(self, m):
-        text = m.group(1)
-        return self.renderer.escape(text)
+    escape = re.compile(r'^\\([\\`*{}\[\]()#+\-.!_>~|])')  # \* \+ \! ....
 
     def output_autolink(self, m):
         link = m.group(1)
