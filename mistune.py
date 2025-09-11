@@ -1112,7 +1112,6 @@ class Markdown(object):
         return self.renderer.list_item(body)
 
     def output_loose_item(self):
-        body = self.renderer.placeholder()
         while self.pop()['type'] != 'list_item_end':
             body += self.tok()
         return self.renderer.list_item(body)
