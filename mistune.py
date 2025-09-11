@@ -1040,7 +1040,7 @@ class Markdown(object):
 
     def tok_text(self):
         text = self.token['text']
-        while self.peek()['type'] == 'text':
+        while self.peek() and self.peek()['type'] == 'text':
             text += '\n' + self.pop()['text']
         return self.inline(text)
 
