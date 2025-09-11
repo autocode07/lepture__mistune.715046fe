@@ -577,10 +577,6 @@ class InlineLexer(object):
 
     def output_autolink(self, m):
         link = m.group(1)
-        if m.group(2) == '@':
-            is_email = True
-        else:
-            is_email = False
         return self.renderer.autolink(link, is_email)
 
     def output_url(self, m):
