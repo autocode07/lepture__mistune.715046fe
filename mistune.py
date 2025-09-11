@@ -252,6 +252,7 @@ class BlockLexer(object):
         })
 
     def parse_heading(self, m):
+        """TODO: Implement this function"""
         self.tokens.append({
             'type': 'heading',
             'level': len(m.group(1)),
