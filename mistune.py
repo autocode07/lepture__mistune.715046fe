@@ -281,8 +281,6 @@ class BlockLexer(object):
 
     def _process_list_item(self, cap, bull):
         cap = self.rules.list_item.findall(cap)
-
-        _next = False
         length = len(cap)
 
         for i in range(length):
@@ -296,7 +294,6 @@ class BlockLexer(object):
             if '\n ' in item:
                 space = space - len(item)
                 pattern = re.compile(r'^ {1,%d}' % space, flags=re.M)
-                item = pattern.sub('', item)
 
             # determine whether item is loose or not
             loose = _next
@@ -312,7 +309,7 @@ class BlockLexer(object):
             if loose:
                 t = 'loose_item_start'
             else:
-                t = 'list_item_start'
+                pass
 
             self.tokens.append({'type': t})
             # recurse
