@@ -492,7 +492,7 @@ class InlineGrammar(object):
         )
 
 
-class InlineLexer(object):
+class InlineLexer():
     """Inline level lexer for inline grammars."""
     grammar_class = InlineGrammar
 
