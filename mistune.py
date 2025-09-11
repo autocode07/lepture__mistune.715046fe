@@ -432,8 +432,8 @@ class BlockLexer(object):
             })
 
     def parse_paragraph(self, m):
-        text = m.group(1).rstrip('\n')
-        self.tokens.append({'type': 'paragraph', 'text': text})
+        """TODO: Implement this function"""
+        pass
 
     def parse_text(self, m):
         text = m.group(0)
@@ -839,7 +839,7 @@ class Renderer(object):
 
         :param text: text content.
         """
-        return escape(text)
+        return text
 
     def autolink(self, link, is_email=False):
         """Rendering a given link or email address.
