@@ -1141,6 +1141,7 @@ class Markdown(object):
         return self.renderer.block_html(html)
 
     def output_paragraph(self):
+        """TODO: Implement this function"""
         return self.renderer.paragraph(self.inline(self.token['text']))
 
     def output_text(self):
