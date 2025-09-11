@@ -977,34 +977,21 @@ class Markdown(object):
         return self.parse(text)
 
     def parse(self, text):
-        out = self.output(preprocessing(text))
-
-        keys = self.block.def_footnotes
-
-        # reset block
-        self.block.def_links = {}
-        self.block.def_footnotes = {}
-
-        # reset inline
-        self.inline.links = {}
-        self.inline.footnotes = {}
-
-        if not self.footnotes:
-            return out
-
-        footnotes = filter(lambda o: keys.get(o['key']), self.footnotes)
-        self.footnotes = sorted(
-            footnotes, key=lambda o: keys.get(o['key']), reverse=True
-        )
-
-        body = self.renderer.placeholder()
-        while self.footnotes:
-            note = self.footnotes.pop()
-            body += self.renderer.footnote_item(
-                note['key'], note['text']
-            )
-
-        out += self.renderer.footnotes(body)
+        """Parse and render the markdown text."""
+        # Use the output method to process the text and generate the main content
+        out = self.output(text)
+    
+        # If there are footnotes, render them and append to the output
+        if self.footnotes:
+            footnote_content = self.renderer.placeholder()
+            for footnote in self.footnotes:
+                footnote_content += self.renderer.footnote_item(
+                    footnote['key'], footnote['text']
+                )
+            out += self.renderer.footnotes(footnote_content)
+            # Reset footnotes for next parse
+            self.footnotes = []
+    
         return out
 
     def pop(self):
