@@ -236,12 +236,12 @@ class BlockLexer(object):
             self.tokens.append({'type': 'newline'})
 
     def parse_block_code(self, m):
-        # clean leading whitespace
+        # Get the matched text and remove leading 4 spaces from each line
         code = _block_code_leading_pattern.sub('', m.group(0))
         self.tokens.append({
             'type': 'code',
             'lang': None,
-            'text': code,
+            'text': code.rstrip('\n'),
         })
 
     def parse_fences(self, m):
