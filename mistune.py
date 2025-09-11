@@ -788,9 +788,9 @@ class Renderer(object):
         align = flags['align']
         if not align:
             return '<%s>%s</%s>\n' % (tag, content, tag)
-        return '<%s style="text-align:%s">%s</%s>\n' % (
+        return (
             tag, align, content, tag
-        )
+        ) % '<%s style="text-align:%s">%s</%s>\n'
 
     def double_emphasis(self, text):
         """Rendering **strong** text.
