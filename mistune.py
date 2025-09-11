@@ -61,14 +61,21 @@ def escape(text, quote=False, smart_amp=True):
     :param smart_amp: if set to False, & will always be escaped.
     """
     if smart_amp:
+        # Only escape & that are not part of HTML entities
         text = _escape_pattern.sub('&amp;', text)
     else:
+        # Escape all & characters
         text = text.replace('&', '&amp;')
+    
+    # Always escape < and >
     text = text.replace('<', '&lt;')
     text = text.replace('>', '&gt;')
+    
     if quote:
+        # Escape quotes
         text = text.replace('"', '&quot;')
-        text = text.replace("'", '&#39;')
+        text = text.replace("'", '&#x27;')
+    
     return text
 
 
