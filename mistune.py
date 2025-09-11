@@ -310,9 +310,9 @@ class BlockLexer(object):
                     loose = _next
 
             if loose:
-                t = 'loose_item_start'
-            else:
                 t = 'list_item_start'
+            else:
+                t = 'loose_item_start'
 
             self.tokens.append({'type': t})
             # recurse
