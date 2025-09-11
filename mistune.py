@@ -674,6 +674,7 @@ class Renderer(object):
     """
 
     def __init__(self, **kwargs):
+        """TODO: Implement this function"""
         self.options = kwargs
 
     def placeholder(self):
