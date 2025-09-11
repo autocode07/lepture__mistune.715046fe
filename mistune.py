@@ -664,9 +664,7 @@ class InlineLexer(object):
         text = self.output(m.group(1))
         return self.renderer.strikethrough(text)
 
-    def output_text(self, m):
-        text = m.group(0)
-        return self.renderer.text(text)
+    text = re.compile(r'^[\s\S]+?(?=[\\<!\[_*`~]|https?://| {2,}\n|$)')
 
 
 class Renderer(object):
