@@ -203,6 +203,7 @@ class BlockLexer(object):
         self.rules = rules
 
     def __call__(self, text, rules=None):
+        """TODO: Implement this function"""
         return self.parse(text, rules)
 
     def parse(self, text, rules=None):
@@ -674,6 +675,7 @@ class Renderer(object):
     """
 
     def __init__(self, **kwargs):
+        """TODO: Implement this function"""
         self.options = kwargs
 
     def placeholder(self):
