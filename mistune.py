@@ -170,7 +170,7 @@ class BlockGrammar(object):
     text = re.compile(r'^[^\n]+')
 
 
-class BlockLexer(object):
+class BlockLexer():
     """Block level lexer for block grammars."""
     grammar_class = BlockGrammar
 
@@ -249,13 +249,6 @@ class BlockLexer(object):
             'type': 'code',
             'lang': m.group(2),
             'text': m.group(3),
-        })
-
-    def parse_heading(self, m):
-        self.tokens.append({
-            'type': 'heading',
-            'level': len(m.group(1)),
-            'text': m.group(2),
         })
 
     def parse_lheading(self, m):
@@ -379,17 +372,6 @@ class BlockLexer(object):
         item['cells'] = cells
         self.tokens.append(item)
 
-    def parse_nptable(self, m):
-        item = self._process_table(m)
-
-        cells = re.sub(r'\n$', '', m.group(3))
-        cells = cells.split('\n')
-        for i, v in enumerate(cells):
-            cells[i] = re.split(r' *\| *', v)
-
-        item['cells'] = cells
-        self.tokens.append(item)
-
     def _process_table(self, m):
         header = re.sub(r'^ *| *\| *$', '', m.group(1))
         header = re.split(r' *\| *', header)
@@ -492,7 +474,7 @@ class InlineGrammar(object):
         )
 
 
-class InlineLexer(object):
+class InlineLexer():
     """Inline level lexer for inline grammars."""
     grammar_class = InlineGrammar
 
